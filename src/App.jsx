@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useHealthData } from './hooks/useHealthData';
 import { BiologicalAgeCompass } from './components/BiologicalAgeCompass';
 import { RealTimeDashboard } from './components/RealTimeDashboard';
@@ -9,7 +9,15 @@ import { HealthReport } from './components/HealthReport';
 import { Activity } from 'lucide-react';
 
 function App() {
-  const { data, history, simulate, chronological_age } = useHealthData();
+  // ─── Profile state (lifted from HealthSandbox) ───
+  const [profile, setProfile] = useState({
+    height: 175,
+    weight: 70,
+    chronologicalAge: 30,
+  });
+
+  // Pass the user-input chronological age into the data hook
+  const { data, history, chronological_age } = useHealthData(profile.chronologicalAge);
 
   return (
     <div className="min-h-screen bg-background bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-50/50 via-background to-background p-4 md:p-8 font-sans">
@@ -45,7 +53,7 @@ function App() {
             <RealTimeDashboard currentData={data} historyData={history} />
           </div>
 
-          {/* Middle Row Left: Biological Age & Risk */}
+          {/* Middle Row Left: Biological Age & Risk (4/12) */}
           <div className="xl:col-span-4 flex flex-col space-y-6">
             <div className="h-[340px]">
               <BiologicalAgeCompass chronologicalAge={chronological_age} biologicalAge={data.biological_age} />
@@ -55,17 +63,17 @@ function App() {
             </div>
           </div>
 
-          {/* Middle Row Center: Health Sandbox */}
-          <div className="xl:col-span-4 flex flex-col">
-            <HealthSandbox onSimulate={simulate} />
+          {/* Middle Row Center: AI Action Hub — dominant panel (5/12) */}
+          <div className="xl:col-span-5 flex flex-col">
+            <BehavioralNudges data={data} />
           </div>
 
-          {/* Middle Row Right: Nudges & Report */}
-          <div className="xl:col-span-4 flex flex-col space-y-6">
-            <div>
-              <BehavioralNudges data={data} />
-            </div>
+          {/* Middle Row Right: Patient Profile & Report (3/12) */}
+          <div className="xl:col-span-3 flex flex-col space-y-6">
             <div className="flex-1">
+              <HealthSandbox profile={profile} onProfileChange={setProfile} />
+            </div>
+            <div>
               <HealthReport data={data} />
             </div>
           </div>
