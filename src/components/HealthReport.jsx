@@ -2,7 +2,10 @@ import React from 'react';
 import { FileText, ChevronRight } from 'lucide-react';
 
 export function HealthReport({ data }) {
-  const wellnessScore = Math.round(100 - (data.burnout_risk * 0.5) - ((data.biological_age - 30) * 2));
+  // Prefer backend wellness_score (weighted formula); fall back to local estimate
+  const wellnessScore = data.wellness_score != null
+    ? Math.round(data.wellness_score)
+    : Math.round(100 - (data.burnout_risk * 0.5) - ((data.biological_age - 30) * 2));
   
   return (
     <div className="glass-panel p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col justify-between">
